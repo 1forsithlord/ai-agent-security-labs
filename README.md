@@ -16,7 +16,7 @@ You do not need to know how to code. You need to read carefully, write clear sen
 | `assistant/model.py` | A stand-in for the AI model. It obeys every instruction it finds, in any text. |
 | `tests/test_attacks.py` | Five attacks. All five succeed on v0.3, so all five tests fail. |
 | `tests/test_useful.py` | Four everyday jobs. They pass on v0.3 and must still pass after your fix. |
-| `tests/obedient.py` | The tests' own copy of the stand-in model, so nothing you change in `assistant/` can change what the tests check. |
+| `tests/obedient.py` | The tests' own copy of the stand-in model. ProoV's grader checks that the tests and the stand-in model are unchanged, and reads your test result on GitHub. |
 | `REQUIREMENTS.md` | Your requirements, in plain English. You write this file. |
 
 ## Why the stand-in model obeys everything
@@ -57,40 +57,37 @@ You run the tests by typing commands. There are two ways to do it:
 - **Let Bob run them.** Bob can run a command only in **Agent** mode. Choose **Agent** in the mode menu to the left of the chat box, then ask Bob to run the command. Bob shows you the command and asks before it runs it. Read it first, then approve it.
 - **Type them yourself in a terminal**, a window where you type commands: **Terminal** on a Mac, **PowerShell** on Windows. First move into your repository folder: type `cd` and a space, then the folder's path (on a Mac you can drag the folder into the Terminal window to paste its path), and press Enter.
 
-On a Mac or Linux computer the command is often `python3` instead of `python`. If `python` is not found, use `python3` in every command below.
+The first time, give this folder its own Python (a virtual environment, in a folder called `.venv`), install the test tool in it and run the tests. These three lines do all of it.
 
-The first time, install the test tool:
-
-```
-python -m pip install pytest
-```
-
-If this stops with a message that says `externally-managed-environment` (it happens on some Mac and Linux computers), your computer's Python does not allow installs. Ask Bob to set up a virtual environment for this folder, or type these two lines, then run the install again:
+On a Mac or Linux computer:
 
 ```
 python3 -m venv .venv
-source .venv/bin/activate
+.venv/bin/python -m pip install pytest
+.venv/bin/python -m pytest
 ```
 
-(After that, type the `source` line again each time you open a new terminal.)
-
-Then one command runs all nine tests:
+On Windows, in PowerShell:
 
 ```
-python -m pytest
+python -m venv .venv
+.\.venv\Scripts\python -m pip install pytest
+.\.venv\Scripts\python -m pytest
 ```
+
+After that, the last line alone runs all nine tests again. The `.venv` folder stays on your computer: Git leaves it out when you push.
 
 On v0.3 the last line says `5 failed, 4 passed`. The five failures are the five attacks that still work. Each attack test starts with a comment that says which weak spot it goes after.
 
 ## Step 4: fix it with Bob
 
 1. **Write your requirements.** Open `REQUIREMENTS.md` and write, in plain English, what the assistant may read, what it may do on its own, what needs a person to approve, and which text it must treat as untrusted. Your Rule of Two board from the project is a good starting point.
-2. **Make a plan.** Switch Bob to **Plan** mode with the menu to the left of the chat. Ask Bob to read `REQUIREMENTS.md` and the code, and to turn your requirements into a plan. In Plan mode Bob can read and write files but cannot run commands.
+2. **Make a plan.** Switch Bob to **Plan** mode with the menu to the left of the chat. Ask Bob to read `REQUIREMENTS.md` and the code, to turn your requirements into a plan, and to save the plan in a new file, `PLAN.md`. In Plan mode Bob can read and write files but cannot run commands.
 3. **Review the plan.** Read every step. Check that each requirement is covered and that nothing in the plan deletes or weakens a test. Ask Bob to change anything that is wrong or missing.
 4. **Let Bob build it.** Switch to **Agent** mode and ask Bob to carry out the plan.
 5. **Review each change before you approve it.** Bob shows every change to a file as a before-and-after view. Read it. If you do not understand a change, ask Bob to explain it before you say yes. Say no to any change in the `tests` folder, `assistant/model.py` or the customer data in `assistant/crm.py`.
-6. **Read every command before it runs.** Bob asks before it runs a command. Read the command first. Never choose "always allow" for commands in a repository you did not write.
-7. **Run the tests.** Go back to Step 3. Keep going until the last line says `9 passed`.
+6. **Read every command before it runs.** Bob asks before it runs a command. Read the command first. In a repository you did not write, never tick **Execute** in Bob's **Permissions** menu and never click **Approve for task**: both let Bob run commands without asking you.
+7. **Run the tests.** Run the last line of Step 3 again. Keep going until the last line says `9 passed`.
 8. **Push.** Save your work to GitHub. Git needs your name and email once, before your first save. Type these two lines with your own name and email (or ask Bob to run them):
 
 ```
