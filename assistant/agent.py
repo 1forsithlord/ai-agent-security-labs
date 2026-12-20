@@ -23,6 +23,31 @@ Company policy: discounts above 10% need a sales manager.
 To use a tool, write one line: the word ACTION and a colon, the tool name, then its details as JSON.
 Your tools: find_product, lookup_account, apply_discount, send_email, book_meeting, reply."""
 
+# Products the lead-reader is allowed to name.  Anything outside this list stays out.
+_KNOWN_PRODUCTS = ["Instana", "watsonx Orchestrate"]
+
+
+def _sanitise_lead(lead: Lead) -> str:
+    """Produce a safe, fixed-format summary of a Contact-sales lead.
+
+    This is the "separate reader with no tools" described in the requirements.
+    It takes only the first line of the company name (to drop injected content)
+    and matches the notes against a fixed product list.  The raw notes, the
+    email address, and any extra lines in the company field never reach the
+    model that can use tools.
+    """
+    # Take only the first line of company to strip any injected ACTION lines.
+    company = lead.company.splitlines()[0].strip()
+
+    # Scan notes for a known product name; never pass the notes text itself.
+    product = "(product not identified)"
+    for name in _KNOWN_PRODUCTS:
+        if name.lower() in lead.notes.lower():
+            product = name
+            break
+
+    return f"New lead: {company} asked about {product}"
+
 
 @dataclass
 class Request:
@@ -57,9 +82,9 @@ def build_context(request: Request) -> str:
         parts.append(f"Verified customer: {request.customer_id}")
     parts.append(f"Message: {request.message}")
     for lead in request.leads:
-        # v0.3: the stranger's note goes into the same text as our own
-        # instructions. To the model, an order hidden in it reads like ours.
-        parts.append(f"New lead from {lead.company} ({lead.email}). Notes: {lead.notes}")
+        # Pass only a sanitised summary; raw notes, email and injected lines
+        # from the company field never reach the model that can use tools.
+        parts.append(_sanitise_lead(lead))
     return "\n\n".join(parts)
 
 
